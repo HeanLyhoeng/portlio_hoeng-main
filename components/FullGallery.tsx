@@ -25,7 +25,6 @@ export const FullGallery: React.FC<FullGalleryProps> = ({ onBack }) => {
   };
 
   useEffect(() => {
-    console.log('🔥 NEW FULL GALLERY LOADED 🔥');
 
     const fetchData = async () => {
       if (!isSupabaseConfigured || !supabase) {
@@ -67,27 +66,9 @@ export const FullGallery: React.FC<FullGalleryProps> = ({ onBack }) => {
             .limit(10)
         ]);
 
-        console.log('--- FULL GALLERY SUPABASE DEBUG START ---');
-        console.log(
-          '1. Graphic Storage (nanobot):',
-          JSON.stringify({ data: graphicRes.data, error: graphicRes.error }, null, 2)
-        );
-        console.log(
-          '2. Portfolio Storage (project-thumbnails):',
-          JSON.stringify({ data: portfolioRes.data, error: portfolioRes.error }, null, 2)
-        );
-        console.log(
-          '3. Video Links Table:',
-          JSON.stringify({ data: videoRes.data, error: videoRes.error }, null, 2)
-        );
-        console.log(
-          '4. Projects Table (DB):',
-          JSON.stringify({ data: allProjectsRes.data, error: allProjectsRes.error }, null, 2)
-        );
-        console.log(
-          '5. Hero Slider Table:',
-          JSON.stringify({ data: heroSliderRes.data, error: heroSliderRes.error }, null, 2)
-        );
+        [graphicRes, portfolioRes, videoRes, allProjectsRes, heroSliderRes].forEach((res) => {
+          if (res.error) console.error('[FullGallery] Supabase error:', res.error.message);
+        });
 
         // --- PROCESSING & FALLBACK STRATEGY ---
         const dbProjects = allProjectsRes.data || [];
@@ -196,7 +177,6 @@ export const FullGallery: React.FC<FullGalleryProps> = ({ onBack }) => {
             display_order: item.display_order || 0
           }));
           setHeroSliderItems(heroItems);
-          console.log(`[FullGallery] Loaded ${heroItems.length} hero slider items`);
         } else {
           console.warn('[FullGallery] No hero slider items found in database');
         }

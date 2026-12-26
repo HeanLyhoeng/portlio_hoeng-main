@@ -1,28 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Plus, Minus, Download, Zap, FolderOpen, MessageCircle, Code2, Info } from 'lucide-react';
-import { createClient } from '@supabase/supabase-js';
-
-// Initialize Supabase Client
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-interface PlanFeature {
-    value: string;
-    feature: {
-        name: string;
-        category: string;
-    };
-}
-
-interface Plan {
-    id: number;
-    name: string;
-    price: number;
-    description: string;
-    plan_features: PlanFeature[];
-}
+import { fetchPlans, Plan } from '../Nuel-folio ux_ui-portfolio/src/services/pricingService';
 
 interface PricingCardProps {
     title: string;
@@ -131,21 +110,9 @@ export const Pricing: React.FC = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const fetchPlans = async () => {
+        const loadPlans = async () => {
             try {
-                const { data, error } = await supabase
-                    .from('plans')
-                    .select(`
-                        id, name, price, description,
-                        plan_features (
-                            value,
-                            feature:features ( name, category )
-                        )
-                    `)
-                    .order('price', { ascending: true });
-
-                if (error) throw error;
-                if (data) setPlans(data);
+                setPlans(await fetchPlans());
             } catch (error) {
                 console.error('Error fetching plans:', error);
             } finally {
@@ -153,12 +120,12 @@ export const Pricing: React.FC = () => {
             }
         };
 
-        fetchPlans();
+        loadPlans();
     }, []);
 
     // Helper to get feature value for a specific plan
     const getFeatureValue = (plan: Plan, featureName: string) => {
-        const feature = plan.plan_features.find(pf => pf.feature.name === featureName);
+        const feature = plan.plan_features.find(pf => pf.feature?.name === featureName);
         return feature ? feature.value : '—';
     };
 
@@ -250,7 +217,6 @@ export const Pricing: React.FC = () => {
                         const onClick = () => { window.open('https://t.me/Hean_Lyhoeng', '_blank'); };
 
                         if (plan.name === 'Starter') {
-                            price = "$9";
                             perText = "/poster";
                             buttonText = "Buy 1 Poster";
                             description = "";
@@ -348,7 +314,7 @@ export const Pricing: React.FC = () => {
                                 <div className="p-6 text-left font-semibold text-zinc-300 bg-black">Feature</div>
                                 {plans.map(plan => {
                                     let priceDisplay: React.ReactNode = `$${plan.price}/mo`;
-                                    if (plan.name === 'Starter') priceDisplay = '$9/poster';
+                                    if (plan.name === 'Starter') priceDisplay = `$${plan.price}/poster`;
                                     if (plan.name === 'Enterprise') priceDisplay = (
                                         <span>
                                             Custom Quote

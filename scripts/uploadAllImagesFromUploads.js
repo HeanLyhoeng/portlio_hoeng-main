@@ -21,13 +21,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 // Load environment variables
-config({ path: join(__dirname, '..', 'rootproject.env') });
+config({ path: join(__dirname, '..', '.env') });
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY;
+// SUPABASE_SECRET_KEY (local .env only, never commit) lets scripts write past RLS.
+const supabaseAnonKey = process.env.SUPABASE_SECRET_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.error('❌ Error: Missing Supabase credentials in rootproject.env');
+  console.error('❌ Error: Missing Supabase credentials in .env');
   console.error('   Make sure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set');
   process.exit(1);
 }

@@ -29,6 +29,51 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          status: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          status?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          status?: string | null
+        }
+        Relationships: []
+      }
+      features: {
+        Row: {
+          category: string | null
+          id: number
+          name: string
+        }
+        Insert: {
+          category?: string | null
+          id?: number
+          name: string
+        }
+        Update: {
+          category?: string | null
+          id?: number
+          name?: string
+        }
+        Relationships: []
+      }
       hero_content: {
         Row: {
           created_at: string | null
@@ -53,36 +98,93 @@ export type Database = {
         }
         Relationships: []
       }
-      pricing_plans: {
+      hero_slider: {
         Row: {
-          button_text: string | null
+          category: string | null
           created_at: string | null
-          features: string[]
-          id: number
-          is_popular: boolean | null
-          plan_name: string
-          price: string
-          unit: string | null
+          description: string | null
+          display_order: number | null
+          id: string
+          image_url: string | null
+          title: string
+          video_url: string | null
         }
         Insert: {
-          button_text?: string | null
+          category?: string | null
           created_at?: string | null
-          features: string[]
-          id?: number
-          is_popular?: boolean | null
-          plan_name: string
-          price: string
-          unit?: string | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          image_url?: string | null
+          title: string
+          video_url?: string | null
         }
         Update: {
-          button_text?: string | null
+          category?: string | null
           created_at?: string | null
-          features?: string[]
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          image_url?: string | null
+          title?: string
+          video_url?: string | null
+        }
+        Relationships: []
+      }
+      plan_features: {
+        Row: {
+          feature_id: number | null
+          id: number
+          plan_id: number | null
+          value: string
+        }
+        Insert: {
+          feature_id?: number | null
           id?: number
-          is_popular?: boolean | null
-          plan_name?: string
-          price?: string
-          unit?: string | null
+          plan_id?: number | null
+          value: string
+        }
+        Update: {
+          feature_id?: number | null
+          id?: number
+          plan_id?: number | null
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_features_feature_id_fkey"
+            columns: ["feature_id"]
+            isOneToOne: false
+            referencedRelation: "features"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_features_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plans: {
+        Row: {
+          description: string | null
+          id: number
+          name: string
+          price: number
+        }
+        Insert: {
+          description?: string | null
+          id?: number
+          name: string
+          price: number
+        }
+        Update: {
+          description?: string | null
+          id?: number
+          name?: string
+          price?: number
         }
         Relationships: []
       }
@@ -237,6 +339,30 @@ export type Database = {
           is_active?: boolean | null
           name?: string
           price?: number | null
+        }
+        Relationships: []
+      }
+      trial_requests: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          notes: string | null
+          status: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          notes?: string | null
+          status?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          notes?: string | null
+          status?: string | null
         }
         Relationships: []
       }

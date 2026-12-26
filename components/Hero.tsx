@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Download, Layers, Zap, Star, Loader2, Play, Triangle, Circle, Square } from 'lucide-react';
 import { fetchHeroContent, HeroContent } from '../Nuel-folio ux_ui-portfolio/src/services/heroService';
 
-type ActiveMenu = 'home' | 'services' | 'about' | 'work';
+export type ActiveMenu = 'home' | 'services' | 'about' | 'work';
 
 interface HeroProps {
   activeMenu?: ActiveMenu;
@@ -15,7 +15,7 @@ export const Hero: React.FC<HeroProps> = ({ activeMenu = 'home' }) => {
 
   // Fallback content if Supabase is not configured or fails
   const fallbackContent: HeroContent = {
-    id: 'fallback',
+    id: 0,
     hero_title: 'DESIGNING INTUITIVE DIGITAL EXPERIENCES',
     hero_description: 'Creative Graphic Designer & Video Editor with a passion for visual storytelling. I specialize in creating impactful static visuals and engaging video content.',
     hero_button_text: 'Explore My Work'
@@ -39,6 +39,9 @@ export const Hero: React.FC<HeroProps> = ({ activeMenu = 'home' }) => {
   }, []);
 
   const displayContent = heroContent || fallbackContent;
+  // One word per line for the first three; the rest shares the last line.
+  const [line1, line2, line3, ...restOfTitle] = displayContent.hero_title
+    .trim().replace(/\.$/, '').toUpperCase().split(/\s+/);
   const stats = [
     { label: 'Experience', value: '1+ Years', icon: <Layers className="w-5 h-5 text-blue-500" /> },
     { label: 'Projects', value: '20+ Launched', icon: <Zap className="w-5 h-5 text-cyan-400" /> },
@@ -82,13 +85,13 @@ export const Hero: React.FC<HeroProps> = ({ activeMenu = 'home' }) => {
               </div>
 
               <h1 className="text-4xl md:text-5xl lg:text-7xl xl:text-8xl font-black text-white leading-[1.1] md:leading-[1] mb-4 md:mb-6 tracking-tighter break-words hyphens-auto">
-                DESIGNING <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400">INTUITIVE</span> <br />
+                {line1} <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400">{line2}</span> <br />
                 <span className="relative inline-block">
-                  DIGITAL
+                  {line3}
                   <div className="absolute -inset-1 bg-[#103783]/40 blur-xl -z-10" />
                 </span> <br />
-                EXPERIENCES
+                {restOfTitle.join(' ')}
               </h1>
 
               <p className="text-gray-400 text-sm md:text-base max-w-xl mb-6 md:mb-8 leading-relaxed">

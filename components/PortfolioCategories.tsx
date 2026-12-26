@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Mail, Facebook, Youtube, MessageCircle, Share2, ArrowRight } from 'lucide-react';
-import { createClient } from '@supabase/supabase-js';
-
-// Initialize Supabase Client
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+import { supabase } from '../Nuel-folio ux_ui-portfolio/src/supabase';
 
 export const PortfolioCategories: React.FC = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -19,6 +14,7 @@ export const PortfolioCategories: React.FC = () => {
     setSubmitStatus('idle');
 
     try {
+      if (!supabase) throw new Error('Supabase is not configured');
       const { error } = await supabase
         .from('contact_messages')
         .insert([

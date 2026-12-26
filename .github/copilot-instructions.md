@@ -6,7 +6,7 @@
 ## Developer Workflow
 
 1. Install dependencies: `npm install`
-2. Set `GEMINI_API_KEY` in `.env.local` (see `README.md`)
+2. Copy `.env.example` to `.env`
 3. Start dev server: `npm run dev` (Vite, port 3000)
 4. Build: `npm run build`  |  Preview: `npm run preview`
 
@@ -46,9 +46,9 @@
 
 ## Integration & Environment
 
-- Requires `GEMINI_API_KEY` (see `README.md`, `vite.config.ts`)
+- Supabase settings come from `.env` (see `.env.example`); the client lives in `Nuel-folio ux_ui-portfolio/src/supabase.ts`
 - Tailwind is not PostCSS-based; all config is inline in `index.html`
-- No backend; all data is local/static
+- Data comes from Supabase (tables and the `projects` storage bucket)
 
 ---
 For new patterns, follow the structure and conventions in the files above. When editing, preserve video fallback logic and section order persistence. For scroll/anchor logic, maintain header offset behavior. Use Vite alias `@` for imports from project root.

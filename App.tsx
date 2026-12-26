@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Header } from './components/Header';
-import { Hero } from './components/Hero';
+import { Hero, ActiveMenu } from './components/Hero';
 import { TrustBar } from './components/TrustBar';
 import { ExploreMyWork } from './components/ExploreMyWork';
 import { FullGallery } from './components/FullGallery';
@@ -28,7 +28,7 @@ type SectionComponent = {
 const App: React.FC = () => {
   const location = useLocation();
   const [currentRoute, setCurrentRoute] = useState<string>('');
-  const [activeMenu, setActiveMenu] = useState<string>('home');
+  const [activeMenu, setActiveMenu] = useState<ActiveMenu>('home');
   const [sectionOrder, setSectionOrder] = useState<string[]>(() => {
     // Load from localStorage or use default
     const saved = localStorage.getItem('sectionOrder');

@@ -94,7 +94,7 @@ Creates a public storage bucket named `avatars` for user profile pictures with:
 
 ## Upload Scripts
 
-All scripts require environment variables from `rootproject.env`:
+All scripts require environment variables from `.env`:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
@@ -215,7 +215,7 @@ const handleFileUpload = async (file: File) => {
 
 ## Environment Variables
 
-Make sure your `rootproject.env` file contains:
+Make sure your `.env` file contains:
 ```
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key

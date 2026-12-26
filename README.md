@@ -1,20 +1,37 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Lyhoeng Portfolio
 
-# Run and deploy your AI Studio app
+React 19 + Vite + TypeScript, with data and images from Supabase.
 
-This contains everything you need to run your app locally.
+## Run locally
 
-View your app in AI Studio: https://ai.studio/apps/drive/1ezbOZ5H6AUXDEodLKKZfq-6GMITj0raj
+Requires Node.js 20.19 or newer.
 
-## Run Locally
+```bash
+git clone https://github.com/HeanLyhoeng/portlio_hoeng-main.git
+cd portlio_hoeng-main
+npm install
+cp .env.example .env
+npm run dev        # http://localhost:3000
+```
 
-**Prerequisites:**  Node.js
+Other commands: `npm run build` (output in `dist/`), `npm run preview`, `npm run typecheck`.
 
+## Supabase
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Project ref: `jqszlmcwearhovsjknat` (ap-southeast-1).
+
+| Page | Reads / writes |
+| --- | --- |
+| Hero | `hero_content` |
+| Explore My Work, All Works | `hero_slider`, `projects`, `video_links`, bucket `projects` |
+| Pricing | `plans`, `features`, `plan_features` |
+| Software Sales | `software_products`, bucket `projects/services` |
+| Contact form | inserts into `contact_messages` |
+
+After a schema change, refresh the types:
+
+```bash
+npx supabase gen types typescript --project-id jqszlmcwearhovsjknat > database.types.ts
+```
+
+Never commit a secret or `service_role` key.

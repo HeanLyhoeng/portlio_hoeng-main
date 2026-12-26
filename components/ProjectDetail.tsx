@@ -816,7 +816,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ projectId, onBack 
         </div>
         {/* CTA */}
         <div className="text-center">
-          <NeonButton variant="white" onClick={onBack} className="w-full sm:w-auto text-black bg-white border border-white/10 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+          <NeonButton variant="primary" onClick={onBack} className="w-full sm:w-auto text-black bg-white border border-white/10 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]">
             Back to Portfolio
           </NeonButton>
         </div>

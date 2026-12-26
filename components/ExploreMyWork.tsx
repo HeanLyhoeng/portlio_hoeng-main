@@ -257,7 +257,7 @@ export const ExploreMyWork: React.FC = () => {
                     title="Explore My Work"
                     subtitle="A curated selection of my latest projects across all disciplines."
                     titleColor="white"
-                    subtitleColor="electric"
+                    subtitleColor="neon"
                 />
 
                 <button

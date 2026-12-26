@@ -67,7 +67,6 @@ export const fetchSoftwareProducts = async (): Promise<SoftwareProduct[]> => {
         .from('projects')
         .getPublicUrl(imagePath);
 
-      console.log(`[SoftwareService] Product: ${row.name}, Image path: ${imagePath}, URL: ${urlData.publicUrl}`);
 
       // Format price with currency symbol
       const formattedPrice = `$${parseFloat(row.price.toString()).toFixed(2)}`;

@@ -19,7 +19,7 @@ npm install @supabase/supabase-js
 - [ ] Copy **Project URL** and **anon public** key
 
 ### 3. Configure Environment
-- [ ] Open `rootproject.env`
+- [ ] Open `.env`
 - [ ] Replace `YOUR_PROJECT_REF` with your Supabase URL
 - [ ] Replace `YOUR_ANON_PUBLIC_KEY` with your anon key
 - [ ] Save the file
@@ -68,7 +68,7 @@ npm run dev
 ### Files Updated
 - ✅ `components/AdminUpload.tsx` - Now uses Supabase instead of Firebase
 - ✅ `components/FeaturedWork.tsx` - Now fetches from Supabase instead of Firestore
-- ✅ `rootproject.env` - Environment variable template (update with your keys)
+- ✅ `.env` - Environment variable template (update with your keys)
 
 ### Files You Can Remove (Optional)
 - ⚠️ `src/firebaseConfig.ts` - No longer needed (but keep for now if you want to reference)
@@ -97,7 +97,7 @@ npm run dev
 ## 🚨 Common Issues
 
 ### "Missing Supabase environment variables"
-→ Check `rootproject.env` has correct values and restart dev server
+→ Check `.env` has correct values and restart dev server
 
 ### "new row violates row-level security policy"
 → Check RLS policies exist in Supabase dashboard

@@ -7,10 +7,10 @@
 import { supabase, isSupabaseConfigured } from '../supabase';
 
 export interface HeroContent {
-  id: string;
+  id: number;
   hero_title: string;
   hero_description: string;
-  hero_button_text: string;
+  hero_button_text: string | null;
 }
 
 /**
@@ -37,7 +37,6 @@ export const fetchHeroContent = async (): Promise<HeroContent | null> => {
 
     // If data exists, return the first record; otherwise return null
     if (data && data.length > 0) {
-      console.log('Fetched Hero Content:', data[0]);
       return data[0] as HeroContent;
     }
 

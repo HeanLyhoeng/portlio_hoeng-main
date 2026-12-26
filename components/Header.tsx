@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, Mail, Phone } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
 
 // SVGs for Mobile Menu Socials
 const SocialIcon = ({ path }: { path: string }) => (
@@ -115,7 +115,7 @@ export const Header: React.FC = () => {
     }
   };
 
-  const menuVariants = {
+  const menuVariants: Variants = {
     closed: {
       y: "-100%",
       opacity: 0,
@@ -141,7 +141,7 @@ export const Header: React.FC = () => {
     }
   };
 
-  const itemVariants = {
+  const itemVariants: Variants = {
     closed: { y: 20, opacity: 0, filter: "blur(10px)" },
     open: {
       y: 0,

@@ -71,7 +71,7 @@ npm install @supabase/supabase-js
 
 2. **Update your `.env` file:**
    
-   Open `rootproject.env` and replace the placeholders:
+   Open `.env` and replace the placeholders:
 
    ```env
    VITE_SUPABASE_URL="https://YOUR_PROJECT_REF.supabase.co"
@@ -259,7 +259,7 @@ const supabase = createClient(url, serviceRoleKey); // DANGEROUS!
 ### Error: "Missing Supabase environment variables"
 
 **Solution:**
-1. Check that `rootproject.env` exists
+1. Check that `.env` exists
 2. Verify variables start with `VITE_`
 3. Restart your dev server after changing `.env`
 4. Check for typos in variable names
@@ -327,7 +327,7 @@ Nuel-folio ux_ui-portfolio/
 │   └── migrations/
 │       ├── 20260113044122_create_projects_table.sql
 │       └── 20260113044123_create_storage_bucket.sql
-├── rootproject.env           ← Environment variables
+├── .env           ← Environment variables
 └── package.json
 ```
 
