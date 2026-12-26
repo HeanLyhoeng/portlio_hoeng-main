@@ -74,6 +74,39 @@ export type Database = {
         }
         Relationships: []
       }
+      farmflow_screenshots: {
+        Row: {
+          alt_text: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          screen_key: string
+          storage_path: string
+          updated_at: string
+        }
+        Insert: {
+          alt_text?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          screen_key: string
+          storage_path: string
+          updated_at?: string
+        }
+        Update: {
+          alt_text?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          screen_key?: string
+          storage_path?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       hero_content: {
         Row: {
           created_at: string | null

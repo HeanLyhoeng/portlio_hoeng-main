@@ -25,6 +25,10 @@ import {
   fetchSoftwareProducts,
   SoftwareProduct,
 } from '../Nuel-folio ux_ui-portfolio/src/services/softwareService';
+import {
+  fetchFarmFlowScreenshots,
+  FarmFlowScreenshot,
+} from '../Nuel-folio ux_ui-portfolio/src/services/farmflowService';
 
 type PreviewTab = 'HOME' | 'INTERACT' | 'SETTING';
 
@@ -42,12 +46,6 @@ const previewTabs: { id: PreviewTab; description: string }[] = [
     description: 'Application configuration and supported settings, as available in the release.',
   },
 ];
-
-const previewImages: Record<PreviewTab, string | undefined> = {
-  HOME: import.meta.env.VITE_FARMFLOW_HOME_SCREENSHOT_URL || undefined,
-  INTERACT: import.meta.env.VITE_FARMFLOW_INTERACT_SCREENSHOT_URL || undefined,
-  SETTING: import.meta.env.VITE_FARMFLOW_SETTING_SCREENSHOT_URL || undefined,
-};
 
 const features = [
   {
@@ -179,6 +177,9 @@ export const FarmFlow: React.FC = () => {
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [productError, setProductError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<PreviewTab>('HOME');
+  const [screenshots, setScreenshots] = useState<Partial<Record<PreviewTab, FarmFlowScreenshot>>>({});
+  const [loadingScreenshots, setLoadingScreenshots] = useState(true);
+  const [screenshotError, setScreenshotError] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Set<PreviewTab>>(() => new Set());
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
   const [openQuestion, setOpenQuestion] = useState<number | null>(null);
@@ -205,6 +206,37 @@ export const FarmFlow: React.FC = () => {
     };
 
     void loadProducts();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadScreenshots = async () => {
+      try {
+        const screenshotList = await fetchFarmFlowScreenshots();
+        if (isMounted) {
+          const screenshotMap: Partial<Record<PreviewTab, FarmFlowScreenshot>> = {};
+          screenshotList.forEach((screenshot) => {
+            screenshotMap[screenshot.screenKey] = screenshot;
+          });
+          setScreenshots(screenshotMap);
+        }
+      } catch (error) {
+        console.error('Error loading FarmFlow screenshots:', error);
+        if (isMounted) {
+          setScreenshotError(
+            error instanceof Error ? error.message : 'Unable to load FarmFlow screenshots.'
+          );
+        }
+      } finally {
+        if (isMounted) setLoadingScreenshots(false);
+      }
+    };
+
+    void loadScreenshots();
     return () => {
       isMounted = false;
     };
@@ -243,7 +275,7 @@ export const FarmFlow: React.FC = () => {
       previousMeta[index].element.content = content;
     });
 
-    const screenshot = previewImages.HOME;
+    const screenshot = screenshots.HOME?.imageUrl;
     let imageMeta: HTMLMetaElement | null = null;
     let createdImageMeta = false;
     let previousImageContent: string | null = null;
@@ -274,7 +306,7 @@ export const FarmFlow: React.FC = () => {
         else if (previousImageContent !== null) imageMeta.content = previousImageContent;
       }
     };
-  }, []);
+  }, [screenshots.HOME?.imageUrl]);
 
   useEffect(() => {
     if (!zoomedImage) return;
@@ -285,20 +317,42 @@ export const FarmFlow: React.FC = () => {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [zoomedImage]);
 
-  const activePreviewImage = previewImages[activeTab];
-  const showActivePreview = activePreviewImage && !failedImages.has(activeTab);
+  const activePreview = screenshots[activeTab];
+  const activePreviewImage = activePreview?.imageUrl;
+  const showActivePreview =
+    Boolean(activePreviewImage) &&
+    !loadingScreenshots &&
+    !screenshotError &&
+    !failedImages.has(activeTab);
 
   const renderPreview = (tab: PreviewTab, className: string) => {
-    const image = previewImages[tab];
-    if (!image || failedImages.has(tab)) {
+    const screenshot = screenshots[tab];
+    const image = screenshot?.imageUrl;
+
+    if (loadingScreenshots) {
+      return (
+        <div
+          className={`${className} flex min-h-[220px] items-center justify-center bg-[#090d16] px-6 text-center`}
+          role="status"
+        >
+          <p className="text-sm text-slate-400">Loading FarmFlow screenshots…</p>
+        </div>
+      );
+    }
+
+    if (screenshotError || !image || failedImages.has(tab)) {
       return (
         <div
           className={`${className} flex min-h-[220px] flex-col items-center justify-center gap-3 bg-[#090d16] px-6 text-center`}
-          role="status"
+          role={screenshotError ? 'alert' : 'status'}
         >
           <Monitor className="h-8 w-8 text-blue-400" aria-hidden="true" />
           <p className="max-w-sm text-sm text-slate-400">
-            Official FarmFlow screenshots are not available yet.
+            {screenshotError
+              ? 'Could not load FarmFlow screenshots from Supabase. Check the screenshot table and access settings.'
+              : failedImages.has(tab)
+                ? `The ${tab.toLowerCase()} screenshot could not be loaded. Check its Storage path and public access.`
+                : 'Official FarmFlow screenshots are not available yet.'}
           </p>
         </div>
       );
@@ -313,7 +367,7 @@ export const FarmFlow: React.FC = () => {
       >
         <img
           src={image}
-          alt={`FarmFlow ${tab.toLowerCase()} application screenshot`}
+          alt={screenshot.altText || `FarmFlow ${tab.toLowerCase()} application screenshot`}
           className="block h-auto max-h-[520px] w-full object-contain"
           loading={tab === 'HOME' ? 'eager' : 'lazy'}
           decoding="async"
@@ -501,9 +555,10 @@ export const FarmFlow: React.FC = () => {
               <div className="px-5 pb-6 pt-2 sm:px-8 lg:py-8">
                 <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-blue-300">{activeTab}</p>
                 <p className="text-sm leading-7 text-slate-400">
-                  {previewTabs.find((tab) => tab.id === activeTab)?.description}
+                  {activePreview?.description ||
+                    previewTabs.find((tab) => tab.id === activeTab)?.description}
                 </p>
-                {!activePreviewImage && (
+                {!activePreviewImage && !loadingScreenshots && !screenshotError && (
                   <p className="mt-4 text-xs leading-5 text-slate-500">
                     Product screenshots will appear here when verified images are provided.
                   </p>
