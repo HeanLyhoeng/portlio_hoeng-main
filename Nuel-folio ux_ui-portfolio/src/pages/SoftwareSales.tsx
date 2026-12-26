@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Shield, ExternalLink, Loader2, AlertCircle, X, MessageCircle, Send } from 'lucide-react';
+import { ArrowLeft, Shield, ExternalLink, Loader2, AlertCircle, X, MessageCircle, Send, Monitor } from 'lucide-react';
 import { fetchSoftwareProducts, SoftwareProduct, formatPriceDuration } from '../services/softwareService';
 import { Footer } from '../../../components/Footer';
 
@@ -88,7 +88,7 @@ export const SoftwareSales: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               T3 Software Store
             </h1>
             <p className="text-lg sm:text-xl text-slate-400 leading-relaxed">
-              Authentic software licenses with full warranty and 24/7 technical support
+              Authentic software licenses and technical support for your digital workflow
             </p>
           </motion.div>
         </div>
@@ -161,17 +161,25 @@ export const SoftwareSales: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   <div className="bg-dark-card border border-white/10 rounded-xl overflow-hidden hover:border-neon-primary/50 transition-all duration-300 hover:shadow-lg hover:shadow-neon-primary/20 hover:-translate-y-2">
                     {/* Product Image */}
                     <div className="relative aspect-square overflow-hidden bg-dark-surface">
-                      <img
-                        src={product.imageUrl}
-                        alt={product.name}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                        loading="lazy"
-                        decoding="async"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="400"%3E%3Crect fill="%231a1a2e" width="400" height="400"/%3E%3Ctext fill="%2394a3b8" font-family="sans-serif" font-size="20" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3EProduct Image%3C/text%3E%3C/svg%3E';
-                        }}
-                      />
+                      {/farmflow/i.test(product.name) ? (
+                        <div className="flex h-full flex-col items-center justify-center gap-3 bg-[#080b12] text-blue-200">
+                          <Monitor size={36} aria-hidden="true" />
+                          <span className="text-sm font-semibold tracking-wide">FarmFlow</span>
+                          <span className="text-xs text-slate-500">Sanitized preview coming soon</span>
+                        </div>
+                      ) : (
+                        <img
+                          src={product.imageUrl}
+                          alt={product.name}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="400"%3E%3Crect fill="%231a1a2e" width="400" height="400"/%3E%3Ctext fill="%2394a3b8" font-family="sans-serif" font-size="20" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3EProduct Image%3C/text%3E%3C/svg%3E';
+                          }}
+                        />
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-dark-card/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                       <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <div className="bg-neon-primary text-black px-3 py-1 rounded-full text-xs font-mono font-bold flex items-center gap-1">
@@ -197,10 +205,21 @@ export const SoftwareSales: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                           {formatPriceDuration(product.price, product.duration)}
                         </div>
                       )}
-                      <div className="flex items-center gap-2 text-xs text-slate-400">
-                        <Shield size={14} className="text-gold-gradient" />
-                        <span>Full Warranty Included</span>
-                      </div>
+                      {/farmflow/i.test(product.name) && (
+                        <a
+                          href="#/farmflow"
+                          onClick={(event) => event.stopPropagation()}
+                          className="mb-3 inline-flex items-center gap-1 text-xs font-semibold text-blue-300 transition-colors hover:text-white"
+                        >
+                          View FarmFlow Details <ExternalLink size={13} />
+                        </a>
+                      )}
+                      {!/farmflow/i.test(product.name) && (
+                        <div className="flex items-center gap-2 text-xs text-slate-400">
+                          <Shield size={14} className="text-gold-gradient" />
+                          <span>Full Warranty Included</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </motion.div>
@@ -267,17 +286,25 @@ export const SoftwareSales: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 mb-16">
                     {/* Product Image - Prominent */}
                     <div className="relative aspect-square overflow-hidden">
-                      <img
-                        src={selectedProduct.imageUrl}
-                        alt={selectedProduct.name}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                        decoding="async"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="400"%3E%3Crect fill="%23000000" width="400" height="400"/%3E%3Ctext fill="%23ffffff" font-family="sans-serif" font-size="20" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3EProduct Image%3C/text%3E%3C/svg%3E';
-                        }}
-                      />
+                      {/farmflow/i.test(selectedProduct.name) ? (
+                        <div className="flex h-full flex-col items-center justify-center gap-3 bg-[#080b12] text-blue-200">
+                          <Monitor size={48} aria-hidden="true" />
+                          <span className="text-base font-semibold tracking-wide">FarmFlow</span>
+                          <span className="text-xs text-slate-500">Sanitized preview coming soon</span>
+                        </div>
+                      ) : (
+                        <img
+                          src={selectedProduct.imageUrl}
+                          alt={selectedProduct.name}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="400"%3E%3Crect fill="%23000000" width="400" height="400"/%3E%3Ctext fill="%23ffffff" font-family="sans-serif" font-size="20" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3EProduct Image%3C/text%3E%3C/svg%3E';
+                          }}
+                        />
+                      )}
                     </div>
 
                     {/* Product Info - High Contrast Typography */}
@@ -304,29 +331,31 @@ export const SoftwareSales: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   </div>
 
                   {/* Warranty Section - Minimalist with Thin Lines */}
-                  <div className="mb-16 pt-12 border-t border-white/10">
-                    <h3 className="text-2xl font-light text-white mb-8 tracking-wide">
-                      T3 Software Warranty Policy
-                    </h3>
-                    <ul className="space-y-6">
-                      <li className="flex items-start gap-4 text-white/90">
-                        <span className="text-white text-sm mt-1">•</span>
-                        <span className="font-light text-base leading-relaxed">Full duration warranty </span>
-                      </li>
-                      <li className="flex items-start gap-4 text-white/90">
-                        <span className="text-white text-sm mt-1">•</span>
-                        <span className="font-light text-base leading-relaxed">Genuine License supporting Adobe Firefly & Cloud Storage</span>
-                      </li>
-                      <li className="flex items-start gap-4 text-white/90">
-                        <span className="text-white text-sm mt-1">•</span>
-                        <span className="font-light text-base leading-relaxed">Data privacy (Personal Email)</span>
-                      </li>
-                      <li className="flex items-start gap-4 text-white/90">
-                        <span className="text-white text-sm mt-1">•</span>
-                        <span className="font-light text-base leading-relaxed">Technical support via AnyDesk/TeamViewer</span>
-                      </li>
-                    </ul>
-                  </div>
+                  {!/farmflow/i.test(selectedProduct.name) && (
+                    <div className="mb-16 pt-12 border-t border-white/10">
+                      <h3 className="text-2xl font-light text-white mb-8 tracking-wide">
+                        T3 Software Warranty Policy
+                      </h3>
+                      <ul className="space-y-6">
+                        <li className="flex items-start gap-4 text-white/90">
+                          <span className="text-white text-sm mt-1">•</span>
+                          <span className="font-light text-base leading-relaxed">Full duration warranty </span>
+                        </li>
+                        <li className="flex items-start gap-4 text-white/90">
+                          <span className="text-white text-sm mt-1">•</span>
+                          <span className="font-light text-base leading-relaxed">Genuine License supporting Adobe Firefly & Cloud Storage</span>
+                        </li>
+                        <li className="flex items-start gap-4 text-white/90">
+                          <span className="text-white text-sm mt-1">•</span>
+                          <span className="font-light text-base leading-relaxed">Data privacy (Personal Email)</span>
+                        </li>
+                        <li className="flex items-start gap-4 text-white/90">
+                          <span className="text-white text-sm mt-1">•</span>
+                          <span className="font-light text-base leading-relaxed">Technical support via AnyDesk/TeamViewer</span>
+                        </li>
+                      </ul>
+                    </div>
+                  )}
 
                   {/* CTA Buttons - Minimalist Style */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-12">

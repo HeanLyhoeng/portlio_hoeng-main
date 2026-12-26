@@ -18,6 +18,10 @@ import { SoftwareSales } from './Nuel-folio ux_ui-portfolio/src/pages/SoftwareSa
 import { Pricing } from './components/Pricing';
 import { Moon, Sun } from 'lucide-react';
 
+const FarmFlow = React.lazy(() =>
+  import('./components/FarmFlow').then(({ FarmFlow: page }) => ({ default: page }))
+);
+
 // Section component type for reordering
 type SectionComponent = {
   id: string;
@@ -66,6 +70,9 @@ const App: React.FC = () => {
         setActiveMenu('services');
       } else if (hash === '#/software-sales') {
         setCurrentRoute('software-sales');
+        setActiveMenu('services');
+      } else if (hash === '#/farmflow') {
+        setCurrentRoute('farmflow');
         setActiveMenu('services');
       } else if (hash === '#/pricing') {
         setCurrentRoute('pricing');
@@ -181,6 +188,20 @@ const App: React.FC = () => {
       <div className="min-h-screen bg-dark-bg text-slate-200 selection:bg-neon-primary selection:text-black overflow-x-hidden">
         <Header />
         <SoftwareSales onBack={handleBack} />
+      </div>
+    );
+  }
+
+  if (currentRoute === 'farmflow') {
+    return (
+      <div className="min-h-screen bg-dark-bg text-slate-200 selection:bg-neon-primary selection:text-black overflow-x-hidden">
+        <Header />
+        <React.Suspense
+          fallback={<main className="min-h-screen bg-[#050505] pt-32 text-center text-slate-400">Loading FarmFlow…</main>}
+        >
+          <FarmFlow />
+        </React.Suspense>
+        <Footer />
       </div>
     );
   }

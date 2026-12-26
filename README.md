@@ -28,6 +28,22 @@ Project ref: `jqszlmcwearhovsjknat` (ap-southeast-1).
 | Software Sales | `software_products`, bucket `projects/services` |
 | Contact form | inserts into `contact_messages` |
 
+### FarmFlow release assets
+
+FarmFlow plans are read from the existing `software_products` table; only active products whose
+name includes “FarmFlow” are shown. Pricing and license durations are not hard-coded. The product
+preview and download remain unavailable until verified release assets are configured:
+
+- `VITE_FARMFLOW_HOME_SCREENSHOT_URL`
+- `VITE_FARMFLOW_INTERACT_SCREENSHOT_URL`
+- `VITE_FARMFLOW_SETTING_SCREENSHOT_URL`
+- `VITE_FARMFLOW_INSTALLER_URL` (public HTTPS URL)
+
+Screenshots must use sanitized demo data and must not contain credentials or other sensitive
+account information. The current FarmFlow catalog image contains visible account data and is
+intentionally not reused on the FarmFlow page or catalog card. The installer must be an approved,
+public release; do not add a broken or unverified download link.
+
 After a schema change, refresh the types:
 
 ```bash

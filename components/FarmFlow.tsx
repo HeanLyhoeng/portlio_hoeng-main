@@ -1,0 +1,738 @@
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Activity,
+  Archive,
+  ArrowDown,
+  ArrowLeftRight,
+  ArrowRight,
+  ChevronDown,
+  CirclePlay,
+  CircleHelp,
+  Download,
+  Layers3,
+  LayoutDashboard,
+  Monitor,
+  PanelsTopLeft,
+  Search,
+  ShieldCheck,
+  Smartphone,
+  Tags,
+  X,
+  Workflow,
+} from 'lucide-react';
+import {
+  fetchSoftwareProducts,
+  SoftwareProduct,
+} from '../Nuel-folio ux_ui-portfolio/src/services/softwareService';
+
+type PreviewTab = 'HOME' | 'INTERACT' | 'SETTING';
+
+const previewTabs: { id: PreviewTab; description: string }[] = [
+  {
+    id: 'HOME',
+    description: 'An account organization, device management, and archive workspace.',
+  },
+  {
+    id: 'INTERACT',
+    description: 'Content publishing configuration and activity monitoring.',
+  },
+  {
+    id: 'SETTING',
+    description: 'Application configuration and supported settings, as available in the release.',
+  },
+];
+
+const previewImages: Record<PreviewTab, string | undefined> = {
+  HOME: import.meta.env.VITE_FARMFLOW_HOME_SCREENSHOT_URL || undefined,
+  INTERACT: import.meta.env.VITE_FARMFLOW_INTERACT_SCREENSHOT_URL || undefined,
+  SETTING: import.meta.env.VITE_FARMFLOW_SETTING_SCREENSHOT_URL || undefined,
+};
+
+const features = [
+  {
+    title: 'Account Management',
+    description: 'Keep authorized business accounts together in one workspace.',
+    icon: LayoutDashboard,
+  },
+  {
+    title: 'Android Device Management',
+    description: 'Manage Android devices as part of supported FarmFlow workflows.',
+    icon: Smartphone,
+  },
+  {
+    title: 'Emulator Management',
+    description: 'Organize emulator workflows alongside supported devices.',
+    icon: Monitor,
+  },
+  {
+    title: 'Account Backup & Archive',
+    description: 'Use account backup and archive tools from the workspace.',
+    icon: Archive,
+  },
+  {
+    title: 'Account Categories & Organization',
+    description: 'Group and organize accounts with account categories.',
+    icon: Tags,
+  },
+  {
+    title: 'Reel, Image & Video Publishing',
+    description: 'Manage publishing for Reels, images, and video content.',
+    icon: CirclePlay,
+  },
+  {
+    title: 'Workflow Configuration',
+    description: 'Configure content workflows for your day-to-day work.',
+    icon: Workflow,
+  },
+  {
+    title: 'Real-Time Activity Monitoring',
+    description: 'Monitor activity and task progress in real time.',
+    icon: Activity,
+  },
+  {
+    title: 'Account Import & Export',
+    description: 'Import and export account information for your workspace.',
+    icon: ArrowLeftRight,
+  },
+  {
+    title: 'Search & Filtering',
+    description: 'Find and filter account information with search tools.',
+    icon: Search,
+  },
+  {
+    title: 'Secure Credential Display',
+    description: 'Access the credential display capability described in the product listing.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Professional Desktop Interface',
+    description: 'Work in a compact desktop interface with window and fullscreen layouts.',
+    icon: PanelsTopLeft,
+  },
+];
+
+const questions = [
+  {
+    question: 'What is FarmFlow?',
+    answer:
+      'FarmFlow is an all-in-one desktop productivity solution for digital creators and online businesses.',
+  },
+  {
+    question: 'Which operating systems does FarmFlow support?',
+    answer:
+      'The active product listing specifies Windows PC. Check the released installer for final system requirements and compatibility details.',
+  },
+  {
+    question: 'How does the FarmFlow license work?',
+    answer:
+      'Available license terms and prices are shown above from active FarmFlow products. Contact support to discuss a purchase; online activation is not offered on this page.',
+  },
+  {
+    question: 'Can I try FarmFlow before purchasing?',
+    answer:
+      'If an active FarmFlow Trial plan is listed in pricing, contact support to request it. Trial availability depends on the current active product listing.',
+  },
+  {
+    question: 'Which devices are supported?',
+    answer:
+      'The active product listing describes a compatible Android device or emulator for supported workflows. Specific model and version compatibility is not listed.',
+  },
+  {
+    question: 'How can I contact technical support?',
+    answer:
+      'Contact the FarmFlow team on Telegram using the support link on this page.',
+  },
+];
+
+const installerUrl = import.meta.env.VITE_FARMFLOW_INSTALLER_URL?.trim();
+
+const getSafeInstallerUrl = (): string | undefined => {
+  if (!installerUrl) return undefined;
+
+  try {
+    const url = new URL(installerUrl);
+    if (url.protocol === 'https:') return url.toString();
+  } catch (error) {
+    console.error('Invalid FarmFlow installer URL:', error);
+  }
+
+  if (!installerUrl.startsWith('https://')) {
+    console.error('FarmFlow installer URL must use HTTPS.');
+  }
+  return undefined;
+};
+
+const safeInstallerUrl = getSafeInstallerUrl();
+
+const scrollToSection = (id: string) => {
+  const element = document.getElementById(id);
+  if (!element) return;
+
+  const headerOffset = 96;
+  const top = element.getBoundingClientRect().top + window.scrollY - headerOffset;
+  window.scrollTo({ top, behavior: 'smooth' });
+};
+
+export const FarmFlow: React.FC = () => {
+  const [products, setProducts] = useState<SoftwareProduct[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [productError, setProductError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<PreviewTab>('HOME');
+  const [failedImages, setFailedImages] = useState<Set<PreviewTab>>(() => new Set());
+  const [zoomedImage, setZoomedImage] = useState<string | null>(null);
+  const [openQuestion, setOpenQuestion] = useState<number | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadProducts = async () => {
+      try {
+        const activeProducts = await fetchSoftwareProducts();
+        if (isMounted) {
+          setProducts(activeProducts.filter((product) => /farmflow/i.test(product.name)));
+        }
+      } catch (error) {
+        console.error('Error loading FarmFlow products:', error);
+        if (isMounted) {
+          setProductError(
+            error instanceof Error ? error.message : 'Unable to load FarmFlow plans right now.'
+          );
+        }
+      } finally {
+        if (isMounted) setLoadingProducts(false);
+      }
+    };
+
+    void loadProducts();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    const previousDescription = description?.content;
+    const metaValues: Array<[string, string]> = [
+      ['og:title', 'FarmFlow — Professional Digital Workflow Software'],
+      [
+        'og:description',
+        'Discover FarmFlow, a professional desktop workspace for authorized account management, device organization, content publishing, and real-time workflow monitoring.',
+      ],
+      ['og:type', 'website'],
+    ];
+    const previousMeta = metaValues.map(([property]) => {
+      let element = document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
+      const created = !element;
+      if (!element) {
+        element = document.createElement('meta');
+        element.setAttribute('property', property);
+        document.head.appendChild(element);
+      }
+      const previousContent = element.content;
+      return { element, created, previousContent };
+    });
+
+    document.title = 'FarmFlow — Professional Digital Workflow Software';
+    if (description) {
+      description.content =
+        'Discover FarmFlow, a professional desktop workspace for authorized account management, device organization, content publishing, and real-time workflow monitoring.';
+    }
+    metaValues.forEach(([, content], index) => {
+      previousMeta[index].element.content = content;
+    });
+
+    const screenshot = previewImages.HOME;
+    let imageMeta: HTMLMetaElement | null = null;
+    let createdImageMeta = false;
+    let previousImageContent: string | null = null;
+    if (screenshot) {
+      imageMeta = document.querySelector<HTMLMetaElement>('meta[property="og:image"]');
+      if (!imageMeta) {
+        imageMeta = document.createElement('meta');
+        imageMeta.setAttribute('property', 'og:image');
+        document.head.appendChild(imageMeta);
+        createdImageMeta = true;
+      } else {
+        previousImageContent = imageMeta.content;
+      }
+      imageMeta.content = new URL(screenshot, window.location.href).toString();
+    }
+
+    return () => {
+      document.title = previousTitle;
+      if (description && previousDescription !== undefined) {
+        description.content = previousDescription;
+      }
+      previousMeta.forEach(({ element, created, previousContent }) => {
+        if (created) element.remove();
+        else element.content = previousContent;
+      });
+      if (imageMeta) {
+        if (createdImageMeta) imageMeta.remove();
+        else if (previousImageContent !== null) imageMeta.content = previousImageContent;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!zoomedImage) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setZoomedImage(null);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [zoomedImage]);
+
+  const activePreviewImage = previewImages[activeTab];
+  const showActivePreview = activePreviewImage && !failedImages.has(activeTab);
+
+  const renderPreview = (tab: PreviewTab, className: string) => {
+    const image = previewImages[tab];
+    if (!image || failedImages.has(tab)) {
+      return (
+        <div
+          className={`${className} flex min-h-[220px] flex-col items-center justify-center gap-3 bg-[#090d16] px-6 text-center`}
+          role="status"
+        >
+          <Monitor className="h-8 w-8 text-blue-400" aria-hidden="true" />
+          <p className="max-w-sm text-sm text-slate-400">
+            Official FarmFlow screenshots are not available yet.
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        className={`${className} block w-full cursor-zoom-in bg-[#090d16]`}
+        onClick={() => setZoomedImage(image)}
+        aria-label={`Enlarge FarmFlow ${tab.toLowerCase()} screenshot`}
+      >
+        <img
+          src={image}
+          alt={`FarmFlow ${tab.toLowerCase()} application screenshot`}
+          className="block h-auto max-h-[520px] w-full object-contain"
+          loading={tab === 'HOME' ? 'eager' : 'lazy'}
+          decoding="async"
+          onError={() =>
+            setFailedImages((previous) => new Set(previous).add(tab))
+          }
+        />
+        <span className="sr-only">Select to enlarge image</span>
+      </button>
+    );
+  };
+
+  return (
+    <main className="overflow-hidden bg-[#050505] pt-24 text-white">
+      <section className="relative flex min-h-[calc(100svh-6rem)] items-center py-14 sm:py-20">
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-3/5">
+          <div className="absolute right-[-15%] top-[15%] h-[70%] w-[80%] rounded-full bg-blue-600/10 blur-[100px]" />
+        </div>
+        <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-1 items-center gap-12 px-4 sm:px-8 lg:grid-cols-2 lg:gap-10 lg:px-16">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: 'easeOut' }}
+            className="relative z-10"
+          >
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-blue-200 sm:text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
+              PROFESSIONAL AUTOMATION SOFTWARE
+            </div>
+            <h1 className="mb-6 text-[clamp(3.25rem,7vw,6.5rem)] font-black leading-[0.91] tracking-[-0.065em]">
+              MANAGE
+              <br />
+              <span className="text-transparent [background-image:linear-gradient(100deg,#fff_5%,#a9bedf_58%,#6ea5ff)] [background-clip:text]">
+                SMARTER.
+              </span>
+              <br />
+              WORK
+              <br />
+              FASTER.
+            </h1>
+            <p className="mb-8 max-w-xl text-sm leading-7 text-slate-400 sm:text-base">
+              FarmFlow is an all-in-one desktop productivity solution for digital creators and
+              online businesses. Manage authorized accounts, organize devices, streamline content
+              publishing, and monitor your workflow from one professional workspace.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => scrollToSection('farmflow-pricing')}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#103783] px-7 py-3 text-sm font-semibold text-white shadow-[0_0_22px_rgba(16,55,131,0.35)] transition-colors hover:bg-[#1545a1]"
+              >
+                Get Started <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('farmflow-features')}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                View Features <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.75, delay: 0.12, ease: 'easeOut' }}
+            className="relative mx-auto w-full max-w-[650px]"
+          >
+            <div className="absolute -inset-5 rounded-[2rem] bg-blue-500/10 blur-2xl" />
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#080b12] shadow-2xl shadow-blue-950/30">
+              <div className="flex h-12 items-center gap-2 border-b border-white/10 px-4">
+                <span className="h-2 w-2 rounded-full bg-white/20" />
+                <span className="h-2 w-2 rounded-full bg-white/20" />
+                <span className="h-2 w-2 rounded-full bg-white/20" />
+                <span className="ml-3 text-[11px] tracking-wide text-slate-500">FarmFlow</span>
+              </div>
+              {renderPreview('HOME', 'aspect-[16/10]')}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <section className="border-y border-white/[0.07] bg-white/[0.015] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-16">
+          <div className="mb-10 max-w-2xl">
+            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-blue-300">ONE WORKSPACE</p>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Everything in One Workspace.
+            </h2>
+            <p className="mt-3 text-sm text-slate-400 sm:text-base">
+              Designed to simplify your digital workflow and improve productivity.
+            </p>
+          </div>
+          <div className="grid gap-7 sm:grid-cols-3">
+            {[
+              { label: 'Multi-Device Management', icon: Smartphone },
+              { label: 'Unified Account Workspace', icon: Layers3 },
+              { label: 'Real-Time Workflow Monitoring', icon: Activity },
+            ].map(({ label, icon: Icon }) => (
+              <div key={label} className="flex items-center gap-4 border-t border-white/10 pt-5">
+                <Icon className="h-5 w-5 shrink-0 text-blue-300" aria-hidden="true" />
+                <h3 className="text-sm font-medium text-slate-200">{label}</h3>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="farmflow-features" className="scroll-mt-24 py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-16">
+          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-blue-300">CAPABILITIES</p>
+              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Made for your workflow.</h2>
+            </div>
+            <p className="max-w-md text-sm text-slate-400">
+              These capabilities are listed for FarmFlow. Confirm availability and compatibility
+              against the released application.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map(({ title, description, icon: Icon }) => (
+              <motion.article
+                key={title}
+                whileHover={{ y: -3 }}
+                transition={{ duration: 0.18 }}
+                className="rounded-xl border border-white/10 bg-white/[0.025] p-5 transition-colors hover:border-blue-400/30"
+              >
+                <Icon className="mb-5 h-5 w-5 text-blue-300" aria-hidden="true" />
+                <h3 className="mb-2 text-sm font-semibold text-white">{title}</h3>
+                <p className="text-xs leading-6 text-slate-400">{description}</p>
+              </motion.article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-white/[0.07] bg-white/[0.015] py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-16">
+          <div className="mb-9 max-w-2xl">
+            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-blue-300">APPLICATION PREVIEW</p>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Explore the FarmFlow Workspace.
+            </h2>
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#080b12]">
+            <div className="flex flex-wrap items-center gap-1 border-b border-white/10 px-3 py-3 sm:px-5">
+              {previewTabs.map(({ id }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  aria-pressed={activeTab === id}
+                  className={`rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] transition-colors ${
+                    activeTab === id
+                      ? 'bg-blue-500/15 text-blue-200'
+                      : 'text-slate-500 hover:text-white'
+                  }`}
+                >
+                  {id}
+                </button>
+              ))}
+            </div>
+            <div className="grid items-center lg:grid-cols-[1.4fr_0.6fr]">
+              <div className="p-3 sm:p-5">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeTab}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden rounded-xl border border-white/10"
+                  >
+                    {renderPreview(activeTab, 'aspect-[16/10]')}
+                  </motion.div>
+                </AnimatePresence>
+                {showActivePreview && (
+                  <p className="mt-2 text-center text-[11px] text-slate-500">
+                    Select the image to enlarge
+                  </p>
+                )}
+              </div>
+              <div className="px-5 pb-6 pt-2 sm:px-8 lg:py-8">
+                <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-blue-300">{activeTab}</p>
+                <p className="text-sm leading-7 text-slate-400">
+                  {previewTabs.find((tab) => tab.id === activeTab)?.description}
+                </p>
+                {!activePreviewImage && (
+                  <p className="mt-4 text-xs leading-5 text-slate-500">
+                    Product screenshots will appear here when verified images are provided.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-16">
+          <div className="mb-10">
+            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-blue-300">GET STARTED</p>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">A clear path to a better workflow.</h2>
+          </div>
+          <ol className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              'Download FarmFlow',
+              'Configure Your Workspace',
+              'Organize Authorized Accounts and Devices',
+              'Manage and Monitor Your Workflow',
+            ].map((step, index) => (
+              <li key={step} className="border-t border-white/10 pt-5">
+                <span className="mb-4 block font-mono text-sm text-blue-300">
+                  {String(index + 1).padStart(2, '0')} <span aria-hidden="true">—</span>
+                </span>
+                <h3 className="max-w-[16rem] text-base font-medium leading-7 text-slate-100">
+                  {step}
+                </h3>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section id="farmflow-pricing" className="scroll-mt-24 border-y border-white/[0.07] bg-white/[0.015] py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-16">
+          <div className="mb-10 max-w-2xl">
+            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-blue-300">LICENSE PLANS</p>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Choose your FarmFlow plan.</h2>
+            <p className="mt-3 text-sm text-slate-400">
+              Pricing and duration are shown from active FarmFlow products.
+            </p>
+          </div>
+          {loadingProducts && (
+            <div className="rounded-xl border border-white/10 p-8 text-center text-sm text-slate-400" role="status">
+              Loading FarmFlow plans…
+            </div>
+          )}
+          {!loadingProducts && productError && (
+            <div className="rounded-xl border border-red-400/25 bg-red-400/5 p-6 text-sm text-red-200" role="alert">
+              <p className="font-medium">FarmFlow plans could not be loaded.</p>
+              <p className="mt-2 break-words text-red-200/70">{productError}</p>
+            </div>
+          )}
+          {!loadingProducts && !productError && products.length === 0 && (
+            <div className="rounded-xl border border-white/10 p-8 text-center">
+              <CircleHelp className="mx-auto mb-3 h-5 w-5 text-slate-500" aria-hidden="true" />
+              <p className="text-sm text-slate-300">No active FarmFlow plans are available right now.</p>
+              <p className="mt-2 text-xs text-slate-500">
+                Check back later or contact support for availability.
+              </p>
+            </div>
+          )}
+          {!loadingProducts && !productError && products.length > 0 && (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {products.map((product) => {
+                const isMonthlyPro = /monthly pro/i.test(product.name);
+                return (
+                  <article
+                    key={product.id}
+                    className={`relative flex flex-col rounded-xl border p-5 ${
+                      isMonthlyPro
+                        ? 'border-blue-400/50 bg-blue-500/[0.07]'
+                        : 'border-white/10 bg-white/[0.025]'
+                    }`}
+                  >
+                    {isMonthlyPro && (
+                      <span className="absolute right-4 top-4 rounded-full bg-blue-400/15 px-2.5 py-1 text-[10px] font-semibold text-blue-200">
+                        POPULAR
+                      </span>
+                    )}
+                    <h3 className="min-h-11 pr-16 text-sm font-semibold leading-6">{product.name}</h3>
+                    <p className="mt-5 text-3xl font-semibold tracking-tight">{product.price}</p>
+                    <p className="mt-2 text-xs text-slate-400">
+                      {product.duration ? `License duration: ${product.duration}` : 'Duration not specified'}
+                    </p>
+                    <a
+                      href="https://t.me/Hean_Lyhoeng"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold transition-colors hover:border-blue-300 hover:bg-blue-500/10"
+                    >
+                      Purchase License <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+          <p className="mt-5 text-xs text-slate-500">
+            Purchases are handled through the existing support workflow. No online payment or
+            automatic license activation is provided here.
+          </p>
+        </div>
+      </section>
+
+      <section className="py-20 sm:py-24">
+        <div className="mx-auto flex max-w-7xl flex-col gap-9 px-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-16">
+          <div className="max-w-2xl">
+            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-blue-300">FARMFLOW DOWNLOAD</p>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Ready to Get Started?</h2>
+            <p className="mt-3 text-sm text-slate-400">
+              Download FarmFlow and experience a more organized digital workspace.
+            </p>
+            <p className="mt-4 text-xs text-slate-500">
+              Supported operating system: Windows PC (per the active product listing). Version,
+              installer size, and release date will be shared when verified release details are
+              available.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+            {safeInstallerUrl ? (
+              <a
+                href={safeInstallerUrl}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#103783] px-6 py-3 text-sm font-semibold transition-colors hover:bg-[#1545a1]"
+                download
+              >
+                <Download className="h-4 w-4" aria-hidden="true" /> Download for Windows
+              </a>
+            ) : (
+              <span className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-medium text-slate-400">
+                Coming Soon
+              </span>
+            )}
+            <a
+              href="https://t.me/Hean_Lyhoeng"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
+            >
+              Contact Support
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-white/[0.07] bg-white/[0.015] py-20 sm:py-24">
+        <div className="mx-auto max-w-4xl px-4 sm:px-8 lg:px-16">
+          <div className="mb-8">
+            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-blue-300">QUESTIONS</p>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Frequently asked.</h2>
+          </div>
+          <div className="divide-y divide-white/10 border-y border-white/10">
+            {questions.map(({ question, answer }, index) => {
+              const isOpen = openQuestion === index;
+              const answerText =
+                index === 3 && !loadingProducts && !productError
+                  ? products.some((product) => /trial/i.test(product.name))
+                    ? 'An active FarmFlow Trial plan is listed above. Contact support to request it.'
+                    : 'No active FarmFlow Trial plan is currently listed. Contact support to ask about availability.'
+                  : answer;
+              return (
+                <div key={question}>
+                  <button
+                    type="button"
+                    className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-sm font-medium text-slate-200 hover:text-white"
+                    aria-expanded={isOpen}
+                    aria-controls={`farmflow-faq-${index}`}
+                    onClick={() => setOpenQuestion(isOpen ? null : index)}
+                  >
+                    {question}
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        id={`farmflow-faq-${index}`}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <p className="max-w-3xl pb-5 pr-8 text-sm leading-6 text-slate-400">
+                          {answerText}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <AnimatePresence>
+        {zoomedImage && (
+          <motion.div
+            className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm sm:p-8"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setZoomedImage(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Enlarged FarmFlow application screenshot"
+          >
+            <button
+              type="button"
+              className="absolute right-4 top-4 rounded-full border border-white/20 bg-black/60 p-3 text-white"
+              aria-label="Close enlarged screenshot"
+              onClick={() => setZoomedImage(null)}
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <img
+              src={zoomedImage}
+              alt="Enlarged FarmFlow application screenshot"
+              className="max-h-full max-w-full object-contain"
+              onClick={(event) => event.stopPropagation()}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </main>
+  );
+};

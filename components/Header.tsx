@@ -16,6 +16,7 @@ const youtubePath = "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [currentHash, setCurrentHash] = useState(window.location.hash);
 
   // Handle scroll effect
   useEffect(() => {
@@ -24,6 +25,12 @@ export const Header: React.FC = () => {
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleHashChange = () => setCurrentHash(window.location.hash);
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
   // Lock body scroll when mobile menu is open
@@ -41,6 +48,7 @@ export const Header: React.FC = () => {
     { name: 'View Work', href: '#work', isPage: false },
     { name: 'Our Services', href: '#/services', isPage: true },
     { name: 'Software Sales', href: '#/software-sales', isPage: true },
+    { name: 'FarmFlow', href: '#/farmflow', isPage: true },
     { name: 'About Us', href: '#/about', isPage: true },
     { name: 'Pricing', href: '#/pricing', isPage: true },
   ];
@@ -58,7 +66,7 @@ export const Header: React.FC = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         const currentHash = window.location.hash;
-        const isOnDifferentPage = currentHash && (currentHash.startsWith('#/project/') || currentHash.startsWith('#/design/') || currentHash === '#/about' || currentHash === '#/services' || currentHash === '#/software-sales' || currentHash === '#/pricing');
+        const isOnDifferentPage = currentHash && (currentHash.startsWith('#/project/') || currentHash.startsWith('#/design/') || currentHash === '#/about' || currentHash === '#/services' || currentHash === '#/software-sales' || currentHash === '#/farmflow' || currentHash === '#/pricing');
 
         if (isOnDifferentPage) {
           window.location.hash = '';
@@ -157,6 +165,8 @@ export const Header: React.FC = () => {
   const textColor = 'rgba(255, 255, 255, 0.8)'; // Made slightly brighter for visibility on black
 
   const textColorHover = 'rgba(255, 255, 255, 1)';
+  const isActiveLink = (href: string, isHome?: boolean) =>
+    currentHash === href || Boolean(isHome && (currentHash === '' || currentHash === '#'));
 
   return (
     <>
@@ -187,15 +197,18 @@ export const Header: React.FC = () => {
             </a>
 
             {/* Desktop Nav - hidden on mobile/tablet; visible lg+ */}
-            <nav className="hidden lg:flex items-center justify-center gap-6 xl:gap-8 absolute left-1/2 transform -translate-x-1/2">
+            <nav className="hidden xl:flex items-center justify-center gap-6 xl:gap-8 absolute left-1/2 transform -translate-x-1/2">
               {navLinks.map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href, link.isPage, link.isHome)}
-                  className="text-[12px] xl:text-[13px] font-normal tracking-[0.02em] transition-all duration-300 ease-in-out"
+                  aria-current={isActiveLink(link.href, link.isHome) ? 'page' : undefined}
+                  className={`text-[12px] xl:text-[13px] font-normal tracking-[0.02em] transition-all duration-300 ease-in-out ${
+                    isActiveLink(link.href, link.isHome) ? 'text-white' : ''
+                  }`}
                   style={{
-                    color: textColor,
+                    color: isActiveLink(link.href, link.isHome) ? textColorHover : textColor,
                     fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif',
                   }}
                   onMouseEnter={(e) => {
@@ -215,7 +228,7 @@ export const Header: React.FC = () => {
               {/* Contact Button - Apple style pill, smaller */}
               <button
                 onClick={handleContactClick}
-                className="hidden lg:block px-4 py-1 rounded-full text-[12px] font-medium transition-all duration-300"
+                className="hidden xl:block px-4 py-1 rounded-full text-[12px] font-medium transition-all duration-300"
                 style={{
                   background: 'rgba(255, 255, 255, 1)',
                   color: 'rgba(0, 0, 0, 1)',
@@ -231,9 +244,9 @@ export const Header: React.FC = () => {
                 Contact Me
               </button>
 
-              {/* Hamburger: visible on mobile/tablet only (block lg:hidden); min 44px touch target */}
+              {/* Hamburger: visible until the full seven-link desktop navigation fits. */}
               <button
-                className="block lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center p-2 -m-1 transition-opacity duration-300 hover:opacity-70"
+                className="block xl:hidden min-h-[44px] min-w-[44px] flex items-center justify-center p-2 -m-1 transition-opacity duration-300 hover:opacity-70"
                 style={{ color: textColorHover }}
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label="Toggle menu"
@@ -277,7 +290,7 @@ export const Header: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="fixed inset-0 z-[999] lg:hidden"
+              className="fixed inset-0 z-[999] xl:hidden"
               style={{
                 background: 'rgba(0, 0, 0, 0.4)',
                 backdropFilter: 'blur(10px)',
@@ -292,7 +305,7 @@ export const Header: React.FC = () => {
               animate="open"
               exit="closed"
               variants={menuVariants}
-              className="fixed inset-0 z-[1000] lg:hidden pt-20 pb-8 px-4 md:px-8 overflow-y-auto max-h-screen"
+              className="fixed inset-0 z-[1000] xl:hidden pt-20 pb-8 px-4 md:px-8 overflow-y-auto max-h-screen"
               style={{
                 background: glassBg,
                 backdropFilter: 'blur(20px)',
@@ -305,9 +318,12 @@ export const Header: React.FC = () => {
                     key={link.name}
                     href={link.href}
                     variants={itemVariants}
-                    className="text-base md:text-lg font-normal tracking-wide min-h-[48px] flex items-center py-4 px-4 rounded-lg transition-all duration-300"
+                    aria-current={isActiveLink(link.href, link.isHome) ? 'page' : undefined}
+                    className={`text-base md:text-lg font-normal tracking-wide min-h-[48px] flex items-center py-4 px-4 rounded-lg transition-all duration-300 ${
+                      isActiveLink(link.href, link.isHome) ? 'bg-white/10 text-white' : ''
+                    }`}
                     style={{
-                      color: textColor,
+                      color: isActiveLink(link.href, link.isHome) ? textColorHover : textColor,
                       fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif',
                     }}
                     onMouseEnter={(e) => {
