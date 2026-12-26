@@ -395,7 +395,7 @@ export const FarmFlow: React.FC = () => {
           >
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-blue-200 sm:text-xs">
               <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
-              PROFESSIONAL AUTOMATION SOFTWARE
+               AUTOMATION SOFTWARE
             </div>
             <h1 className="mb-6 text-[clamp(3.25rem,7vw,6.5rem)] font-black leading-[0.91] tracking-[-0.065em]">
               MANAGE
@@ -404,9 +404,9 @@ export const FarmFlow: React.FC = () => {
                 SMARTER.
               </span>
               <br />
-              WORK
+              FarmFlow
               <br />
-              FASTER.
+              automation.
             </h1>
             <p className="mb-8 max-w-xl text-sm leading-7 text-slate-400 sm:text-base">
               FarmFlow is an all-in-one desktop productivity solution for digital creators and
