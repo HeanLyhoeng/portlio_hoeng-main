@@ -6,7 +6,7 @@
     "indexes": "firestore.indexes.json"
   },
   "hosting": {
-    "public": "Nuel-folio ux_ui-portfolio/dist",
+    "public": "dist",
     "ignore": [
       "firebase.json",
       "**/.*",

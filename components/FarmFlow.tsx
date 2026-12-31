@@ -6,10 +6,12 @@ import {
   ArrowDown,
   ArrowLeftRight,
   ArrowRight,
+  Bug,
   ChevronDown,
   CirclePlay,
   CircleHelp,
   Download,
+  Sparkles,
   Layers3,
   LayoutDashboard,
   Monitor,
@@ -26,7 +28,11 @@ import {
   SoftwareProduct,
 } from '../Nuel-folio ux_ui-portfolio/src/services/softwareService';
 import {
+  farmFlowLatestReleasePageUrl,
+  fetchFarmFlowLatestRelease,
+  fetchFarmFlowReleases,
   fetchFarmFlowScreenshots,
+  FarmFlowRelease,
   FarmFlowScreenshot,
 } from '../Nuel-folio ux_ui-portfolio/src/services/farmflowService';
 
@@ -183,6 +189,25 @@ export const FarmFlow: React.FC = () => {
   const [failedImages, setFailedImages] = useState<Set<PreviewTab>>(() => new Set());
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
   const [openQuestion, setOpenQuestion] = useState<number | null>(null);
+  const [releases, setReleases] = useState<FarmFlowRelease[]>([]);
+  const [latestRelease, setLatestRelease] = useState<FarmFlowRelease | null>(null);
+  const [loadingReleases, setLoadingReleases] = useState(true);
+  const [releaseError, setReleaseError] = useState<string | null>(null);
+
+  const windowsDownloadUrl =
+    safeInstallerUrl ?? latestRelease?.downloadUrl ?? farmFlowLatestReleasePageUrl;
+
+  const latestDownloadInfo =
+    latestRelease &&
+    [
+      latestRelease.tagName,
+      latestRelease.downloadSizeLabel,
+      latestRelease.downloadCount != null
+        ? `${latestRelease.downloadCount.toLocaleString()} downloads`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(' • ');
 
   useEffect(() => {
     let isMounted = true;
@@ -237,6 +262,45 @@ export const FarmFlow: React.FC = () => {
     };
 
     void loadScreenshots();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadReleases = async () => {
+      let releaseList: FarmFlowRelease[] = [];
+
+      try {
+        releaseList = await fetchFarmFlowReleases();
+        if (isMounted) setReleases(releaseList);
+      } catch (error) {
+        console.error('Error loading FarmFlow releases:', error);
+        if (isMounted) {
+          setReleaseError(
+            error instanceof Error ? error.message : 'Unable to load FarmFlow releases right now.'
+          );
+        }
+      }
+
+      try {
+        const latest = await fetchFarmFlowLatestRelease();
+        if (isMounted) {
+          setLatestRelease(latest ?? releaseList[0] ?? null);
+        }
+      } catch (error) {
+        console.error('Error loading latest FarmFlow release:', error);
+        if (isMounted) {
+          setLatestRelease(releaseList[0] ?? null);
+        }
+      } finally {
+        if (isMounted) setLoadingReleases(false);
+      }
+    };
+
+    void loadReleases();
     return () => {
       isMounted = false;
     };
@@ -393,20 +457,30 @@ export const FarmFlow: React.FC = () => {
             transition={{ duration: 0.65, ease: 'easeOut' }}
             className="relative z-10"
           >
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-blue-200 sm:text-xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
-               AUTOMATION SOFTWARE
+            <div className="mb-6 flex flex-wrap items-center gap-2">
+              <motion.span
+                layout
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-emerald-200 sm:text-xs"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                AUTOMATION SOFTWARE
+              </motion.span>
+              {latestRelease && (
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold tracking-wide text-slate-200 sm:text-xs">
+                  v{latestRelease.version}
+                  <span className="text-slate-500">·</span>
+                  <time dateTime={latestRelease.publishedAt}>{latestRelease.formattedDate}</time>
+                </span>
+              )}
             </div>
-            <h1 className="mb-6 text-[clamp(3.25rem,7vw,6.5rem)] font-black leading-[0.91] tracking-[-0.065em]">
-              MANAGE
-              <br />
-              <span className="text-transparent [background-image:linear-gradient(100deg,#fff_5%,#a9bedf_58%,#6ea5ff)] [background-clip:text]">
-                SMARTER.
+            <h1 className="mb-6 text-[clamp(2.75rem,6vw,5.5rem)] font-black leading-[0.94] tracking-[-0.055em]">
+              <span className="text-transparent [background-image:linear-gradient(100deg,#fff_5%,#86efac_45%,#22c55e_85%)] [background-clip:text]">
+                FarmFlow
               </span>
               <br />
-              FarmFlow
+              Release updates,
               <br />
-              automation.
+              ready when you are.
             </h1>
             <p className="mb-8 max-w-xl text-sm leading-7 text-slate-400 sm:text-base">
               FarmFlow is an all-in-one desktop productivity solution for digital creators and
@@ -423,10 +497,10 @@ export const FarmFlow: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => scrollToSection('farmflow-features')}
+                onClick={() => scrollToSection('farmflow-releases')}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
               >
-                View Features <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                What&apos;s New <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </motion.div>
@@ -667,6 +741,149 @@ export const FarmFlow: React.FC = () => {
         </div>
       </section>
 
+      <section
+        id="farmflow-releases"
+        className="scroll-mt-24 border-y border-white/[0.07] bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(34,197,94,0.12),transparent)] py-20 sm:py-28"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-16">
+          <div className="mb-10 max-w-2xl">
+            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-emerald-300">RELEASE NOTES</p>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">What&apos;s new in FarmFlow.</h2>
+            <p className="mt-3 text-sm text-slate-400">
+              Pulled automatically from{' '}
+              <a
+                href="https://github.com/HeanLyhoeng/FarmFlow-Releases/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-300/90 underline-offset-2 hover:text-emerald-200 hover:underline"
+              >
+                GitHub Releases
+              </a>{' '}
+              when you publish an update.
+            </p>
+          </div>
+
+          {loadingReleases && (
+            <div
+              className="rounded-2xl border border-white/10 p-8 text-center text-sm text-slate-400"
+              role="status"
+            >
+              Loading release notes…
+            </div>
+          )}
+
+          {!loadingReleases && releaseError && (
+            <div
+              className="rounded-2xl border border-red-400/25 bg-red-400/5 p-6 text-sm text-red-200"
+              role="alert"
+            >
+              <p className="font-medium">Release notes could not be loaded.</p>
+              <p className="mt-2 break-words text-red-200/70">{releaseError}</p>
+            </div>
+          )}
+
+          {!loadingReleases && !releaseError && releases.length === 0 && (
+            <div className="rounded-2xl border border-white/10 p-8 text-center text-sm text-slate-400">
+              No published releases yet. They will appear here after the first GitHub release.
+            </div>
+          )}
+
+          {!loadingReleases && !releaseError && releases.length > 0 && (
+            <div className="space-y-6">
+              {releases.map((release) => {
+                const changeCount = release.improvements.length + release.fixes.length;
+                const downloadHref = release.downloadUrl;
+                return (
+                  <article
+                    key={release.tagName}
+                    className="rounded-2xl border border-white/10 bg-[#0c0f0d] p-5 shadow-lg shadow-black/25 sm:p-7"
+                  >
+                    <div className="mb-6 flex flex-col gap-4 border-b border-white/[0.06] pb-5 sm:flex-row sm:items-start sm:justify-between">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-3">
+                          <h3 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                            {release.version}
+                          </h3>
+                          <time
+                            dateTime={release.publishedAt}
+                            className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-slate-300"
+                          >
+                            {release.formattedDate}
+                          </time>
+                        </div>
+                        <p className="mt-2 text-sm text-slate-400">
+                          {changeCount > 0
+                            ? `This release includes ${changeCount} change${changeCount === 1 ? '' : 's'}.`
+                            : 'Release details are available on GitHub.'}
+                        </p>
+                      </div>
+                      {downloadHref ? (
+                        <a
+                          href={downloadHref}
+                          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-[#052e16] transition-colors hover:bg-emerald-400"
+                          download={release.downloadFileName}
+                        >
+                          <Download className="h-4 w-4" aria-hidden="true" />
+                          Download
+                        </a>
+                      ) : (
+                        <span className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-white/15 px-5 py-2.5 text-sm text-slate-500">
+                          No installer asset
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.04] p-4 sm:p-5">
+                        <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-emerald-300">
+                          <Sparkles className="h-4 w-4" aria-hidden="true" />
+                          Improvements ({release.improvements.length})
+                        </p>
+                        {release.improvements.length > 0 ? (
+                          <ul className="space-y-2 text-sm leading-6 text-slate-300">
+                            {release.improvements.map((item) => (
+                              <li key={item} className="flex gap-2">
+                                <span className="text-emerald-500" aria-hidden="true">
+                                  •
+                                </span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-sm text-slate-500">No improvements listed for this version.</p>
+                        )}
+                      </div>
+
+                      <div className="rounded-xl border border-red-500/25 bg-red-500/[0.04] p-4 sm:p-5">
+                        <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-red-300">
+                          <Bug className="h-4 w-4" aria-hidden="true" />
+                          Fixes ({release.fixes.length})
+                        </p>
+                        {release.fixes.length > 0 ? (
+                          <ul className="space-y-2 text-sm leading-6 text-slate-300">
+                            {release.fixes.map((item) => (
+                              <li key={item} className="flex gap-2">
+                                <span className="text-red-400" aria-hidden="true">
+                                  •
+                                </span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-sm text-slate-500">No fixes listed for this version.</p>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
       <section className="py-20 sm:py-24">
         <div className="mx-auto flex max-w-7xl flex-col gap-9 px-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-16">
           <div className="max-w-2xl">
@@ -676,33 +893,37 @@ export const FarmFlow: React.FC = () => {
               Download FarmFlow and experience a more organized digital workspace.
             </p>
             <p className="mt-4 text-xs text-slate-500">
-              Supported operating system: Windows PC (per the active product listing). Version,
-              installer size, and release date will be shared when verified release details are
-              available.
+              Supported operating system: Windows PC.
+              {latestRelease
+                ? ` Latest release: v${latestRelease.version} (${latestRelease.formattedDate}).`
+                : ' Release details load from GitHub when available.'}
             </p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
-            {safeInstallerUrl ? (
+          <div className="flex flex-col items-stretch gap-2 sm:items-end lg:shrink-0">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <a
-                href={safeInstallerUrl}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#103783] px-6 py-3 text-sm font-semibold transition-colors hover:bg-[#1545a1]"
-                download
+                id="ff-download"
+                href={windowsDownloadUrl}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-[#052e16] transition-colors hover:bg-emerald-400"
+                download={latestRelease?.downloadFileName}
               >
-                <Download className="h-4 w-4" aria-hidden="true" /> Download for Windows
+                <Download className="h-4 w-4" aria-hidden="true" /> Download FarmFlow for Windows
               </a>
-            ) : (
-              <span className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-medium text-slate-400">
-                Coming Soon
-              </span>
-            )}
-            <a
-              href="https://t.me/Hean_Lyhoeng"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
-            >
-              Contact Support
-            </a>
+              <a
+                href="https://t.me/Hean_Lyhoeng"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
+              >
+                Contact Support
+              </a>
+            </div>
+            <p id="ff-info" className="text-center text-xs text-slate-500 sm:text-right">
+              {loadingReleases && !latestDownloadInfo
+                ? 'Checking latest release…'
+                : latestDownloadInfo ||
+                  'Opens the latest GitHub release if the download link is still loading.'}
+            </p>
           </div>
         </div>
       </section>
