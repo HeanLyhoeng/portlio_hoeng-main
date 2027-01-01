@@ -461,9 +461,9 @@ export const FarmFlow: React.FC = () => {
             <div className="mb-6 flex flex-wrap items-center gap-2">
               <motion.span
                 layout
-                className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-emerald-200 sm:text-xs"
+                className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-blue-200 sm:text-xs"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
                 AUTOMATION SOFTWARE
               </motion.span>
               {latestRelease && (
@@ -475,7 +475,7 @@ export const FarmFlow: React.FC = () => {
               )}
             </div>
             <h1 className="mb-6 text-[clamp(2.75rem,6vw,5.5rem)] font-black leading-[0.94] tracking-[-0.055em]">
-              <span className="text-transparent [background-image:linear-gradient(100deg,#fff_5%,#86efac_45%,#22c55e_85%)] [background-clip:text]">
+              <span className="text-transparent [background-image:linear-gradient(100deg,#fff_8%,#c7d8ff_45%,#6ea5ff_90%)] [background-clip:text]">
                 FarmFlow
               </span>
               <br />
@@ -744,11 +744,11 @@ export const FarmFlow: React.FC = () => {
 
       <section
         id="farmflow-releases"
-        className="scroll-mt-24 border-y border-white/[0.07] bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(34,197,94,0.12),transparent)] py-20 sm:py-28"
+        className="scroll-mt-24 border-y border-white/[0.07] bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(59,130,246,0.14),transparent)] py-20 sm:py-28"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-16">
           <div className="mb-10 max-w-2xl">
-            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-emerald-300">RELEASE NOTES</p>
+            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-blue-300">RELEASE NOTES</p>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">What&apos;s new in FarmFlow.</h2>
             <p className="mt-3 text-sm text-slate-400">
               Pulled automatically from{' '}
@@ -756,7 +756,7 @@ export const FarmFlow: React.FC = () => {
                 href="https://github.com/HeanLyhoeng/FarmFlow-Releases/releases"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-emerald-300/90 underline-offset-2 hover:text-emerald-200 hover:underline"
+                className="text-blue-300/90 underline-offset-2 hover:text-blue-200 hover:underline"
               >
                 GitHub Releases
               </a>{' '}
@@ -797,7 +797,7 @@ export const FarmFlow: React.FC = () => {
                 return (
                   <article
                     key={release.tagName}
-                    className="rounded-2xl border border-white/10 bg-[#0c0f0d] p-5 shadow-lg shadow-black/25 sm:p-7"
+                    className="rounded-2xl border border-blue-500/15 bg-[#080b14] p-5 shadow-lg shadow-blue-950/20 sm:p-7"
                   >
                     <div className="mb-6 flex flex-col gap-4 border-b border-white/[0.06] pb-5 sm:flex-row sm:items-start sm:justify-between">
                       <div>
@@ -821,7 +821,7 @@ export const FarmFlow: React.FC = () => {
                       {downloadHref ? (
                         <a
                           href={downloadHref}
-                          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-[#052e16] transition-colors hover:bg-emerald-400"
+                          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#103783] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1545a1]"
                           download={release.downloadFileName}
                         >
                           <Download className="h-4 w-4" aria-hidden="true" />
@@ -835,8 +835,8 @@ export const FarmFlow: React.FC = () => {
                     </div>
 
                     <div className="grid gap-4 md:grid-cols-2">
-                      <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.04] p-4 sm:p-5">
-                        <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-emerald-300">
+                      <div className="rounded-xl border border-blue-400/25 bg-blue-500/[0.06] p-4 sm:p-5">
+                        <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-blue-300">
                           <Sparkles className="h-4 w-4" aria-hidden="true" />
                           Improvements ({release.improvements.length})
                         </p>
@@ -844,7 +844,7 @@ export const FarmFlow: React.FC = () => {
                           <ul className="space-y-2 text-sm leading-6 text-slate-300">
                             {release.improvements.map((item) => (
                               <li key={item} className="flex gap-2">
-                                <span className="text-emerald-500" aria-hidden="true">
+                                <span className="text-blue-400" aria-hidden="true">
                                   •
                                 </span>
                                 <span>{item}</span>
@@ -905,7 +905,7 @@ export const FarmFlow: React.FC = () => {
               <a
                 id="ff-download"
                 href={windowsDownloadUrl}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-[#052e16] transition-colors hover:bg-emerald-400"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#103783] px-6 py-3 text-sm font-semibold text-white shadow-[0_0_22px_rgba(16,55,131,0.35)] transition-colors hover:bg-[#1545a1]"
                 download={latestRelease?.downloadFileName}
               >
                 <Download className="h-4 w-4" aria-hidden="true" /> Download FarmFlow for Windows
@@ -928,7 +928,7 @@ export const FarmFlow: React.FC = () => {
             <button
               type="button"
               onClick={() => scrollToSection('farmflow-guide')}
-              className="text-center text-xs font-medium text-emerald-300 underline-offset-2 hover:text-emerald-200 hover:underline sm:text-right"
+              className="text-center text-xs font-medium text-blue-300 underline-offset-2 hover:text-blue-200 hover:underline sm:text-right"
             >
               អានរបៀបដំឡើង និងប្រើ (ភាសាខ្មែរ) ↓
             </button>

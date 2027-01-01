@@ -50,7 +50,7 @@ export const FarmFlowUserGuide: React.FC<FarmFlowUserGuideProps> = ({ downloadUr
       <div className="mx-auto max-w-4xl px-4 sm:px-8 lg:px-16">
         <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mb-3 flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-emerald-300">
+            <p className="mb-3 flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-blue-300">
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               USER GUIDE
             </p>
@@ -61,7 +61,7 @@ export const FarmFlowUserGuide: React.FC<FarmFlowUserGuideProps> = ({ downloadUr
               សង្ខេបជំហានសម្រាប់អ្នកប្រើ។ អាចទាញឯកសារពេញលេញ{' '}
               <a
                 href="/docs/FarmFlow-User-Guide.km.md"
-                className="text-emerald-300 underline-offset-2 hover:underline"
+                className="text-blue-300 underline-offset-2 hover:underline"
                 download
               >
                 FarmFlow-User-Guide.km.md
@@ -70,7 +70,7 @@ export const FarmFlowUserGuide: React.FC<FarmFlowUserGuideProps> = ({ downloadUr
           </div>
           <a
             href={releaseLink}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-5 py-2.5 text-sm font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/20"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#103783] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1545a1]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Download version ចុងក្រោយ
@@ -87,7 +87,7 @@ export const FarmFlowUserGuide: React.FC<FarmFlowUserGuideProps> = ({ downloadUr
                   href={farmFlowLatestReleasePageUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-emerald-300 hover:underline"
+                  className="inline-flex items-center gap-1 text-blue-300 hover:underline"
                 >
                   Download FarmFlow (version ចុងក្រោយ)
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -95,7 +95,7 @@ export const FarmFlowUserGuide: React.FC<FarmFlowUserGuideProps> = ({ downloadUr
               </li>
               <li>
                 នៅក្រោម <strong className="text-slate-200">Assets</strong> ចុចលើ{' '}
-                <code className="rounded bg-black/40 px-1.5 py-0.5 text-xs text-emerald-200">
+                <code className="rounded bg-black/40 px-1.5 py-0.5 text-xs text-blue-200">
                   FarmFlow-Setup-x.x.x.exe
                 </code>
               </li>
@@ -201,7 +201,7 @@ export const FarmFlowUserGuide: React.FC<FarmFlowUserGuideProps> = ({ downloadUr
                 href="https://t.me/Hean_Lyhoeng"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-emerald-300 hover:underline"
+                className="text-blue-300 hover:underline"
               >
                 Telegram — Hean_Lyhoeng
               </a>
