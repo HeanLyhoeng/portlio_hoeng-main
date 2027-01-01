@@ -35,6 +35,7 @@ import {
   FarmFlowRelease,
   FarmFlowScreenshot,
 } from '../Nuel-folio ux_ui-portfolio/src/services/farmflowService';
+import { FarmFlowUserGuide } from './FarmFlowUserGuide';
 
 type PreviewTab = 'HOME' | 'INTERACT' | 'SETTING';
 
@@ -924,9 +925,18 @@ export const FarmFlow: React.FC = () => {
                 : latestDownloadInfo ||
                   'Opens the latest GitHub release if the download link is still loading.'}
             </p>
+            <button
+              type="button"
+              onClick={() => scrollToSection('farmflow-guide')}
+              className="text-center text-xs font-medium text-emerald-300 underline-offset-2 hover:text-emerald-200 hover:underline sm:text-right"
+            >
+              អានរបៀបដំឡើង និងប្រើ (ភាសាខ្មែរ) ↓
+            </button>
           </div>
         </div>
       </section>
+
+      <FarmFlowUserGuide downloadUrl={windowsDownloadUrl} />
 
       <section className="border-t border-white/[0.07] bg-white/[0.015] py-20 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-8 lg:px-16">

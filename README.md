@@ -28,22 +28,41 @@ Project ref: `jqszlmcwearhovsjknat` (ap-southeast-1).
 | Software Sales | `software_products`, bucket `projects/services` |
 | Contact form | inserts into `contact_messages` |
 
-### FarmFlow release assets
+### FarmFlow page (`#/farmflow`)
 
-FarmFlow plans are read from the existing `software_products` table; only active products whose
-name includes “FarmFlow” are shown. Pricing and license durations are not hard-coded. The product
-preview screenshots are read from the `farmflow_screenshots` table and the public
-`farmflow-assets` Storage bucket. In Supabase Storage, upload sanitized screenshots and put their
-object paths (for example, `home-redacted.png`) in active rows keyed `HOME`, `INTERACT`, or
-`SETTING`. The page loads the current active rows on route load. The installer remains unavailable
-until a verified release is configured:
+| Source | Purpose |
+| --- | --- |
+| `software_products` (Supabase) | Plans whose name includes “FarmFlow” |
+| `farmflow_screenshots` + `farmflow-assets` | HOME / INTERACT / SETTING previews |
+| [HeanLyhoeng/FarmFlow-Releases](https://github.com/HeanLyhoeng/FarmFlow-Releases) (GitHub API) | Release notes, latest `.exe` download URL, size, download count |
 
-- `VITE_FARMFLOW_INSTALLER_URL` (public HTTPS URL)
+Optional env (see `.env.example`):
 
-Screenshots must use sanitized demo data and must not contain credentials or other sensitive
-account information. The current FarmFlow catalog image contains visible account data and is
-intentionally not reused on the FarmFlow page or catalog card. The installer must be an approved,
-public release; do not add a broken or unverified download link.
+- `VITE_FARMFLOW_GITHUB_REPO` (default `HeanLyhoeng/FarmFlow-Releases`)
+- `VITE_FARMFLOW_INSTALLER_URL` — overrides the GitHub `.exe` link when set
+
+**End-user guide (Khmer):** [docs/FarmFlow-User-Guide.km.md](docs/FarmFlow-User-Guide.km.md) — install, license, MuMu/ADB, updates, troubleshooting. The same content is rendered on the FarmFlow page under **USER GUIDE** and published as `/docs/FarmFlow-User-Guide.km.md` after build.
+
+### Deploy the live site (heanlyhoeng.xyz)
+
+**Production is on Vercel** (response header `server: Vercel`), not Firebase. Pushing to `main` on GitHub usually triggers a Vercel redeploy when the repo is connected in the [Vercel dashboard](https://vercel.com).
+
+```bash
+npm run build   # optional local check
+git push origin main
+```
+
+Or with the Vercel CLI (after `npx vercel login` and linking the project once):
+
+```bash
+npx vercel --prod
+```
+
+### Firebase Hosting (optional / legacy)
+
+`.firebaserc` still references `nuelfoliouxui-portfolio`. That project is **not** visible to `heanlyhoeng@gmail.com` (only `compelling-medium-pdrm3` is). `npm run deploy:hosting` will fail until you either log in with the Google account that owns `nuelfoliouxui-portfolio`, or run `firebase use compelling-medium-pdrm3` and map a custom domain there. It does **not** update heanlyhoeng.xyz while the domain stays on Vercel.
+
+Screenshots must use sanitized demo data only. Do not commit secrets or `service_role` keys.
 
 After a schema change, refresh the types:
 

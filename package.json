@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
     "build": "vite build",
-    "deploy:hosting": "npm run build && npx firebase-tools deploy --only hosting",
+    "firebase:login": "firebase login",
+    "deploy:hosting": "npm run build && firebase deploy --only hosting",
     "preview": "vite preview --host 0.0.0.0 --port 3000 --strictPort",
     "typecheck": "tsc --noEmit"
   },
@@ -25,6 +26,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.0.0",
     "dotenv": "^18.0.10",
+    "firebase-tools": "^14.17.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
   }
