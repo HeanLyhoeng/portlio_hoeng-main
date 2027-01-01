@@ -44,7 +44,7 @@ export const FarmFlowUserGuide: React.FC<FarmFlowUserGuideProps> = ({ downloadUr
   return (
     <section
       id="farmflow-guide"
-      className="scroll-mt-24 border-t border-white/[0.07] py-20 sm:py-28"
+      className="scroll-mt-24 border-t border-white/[0.07] py-20 sm:py-28 font-khmer"
       lang="km"
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-8 lg:px-16">

@@ -927,8 +927,9 @@ export const FarmFlow: React.FC = () => {
             </p>
             <button
               type="button"
+              lang="km"
               onClick={() => scrollToSection('farmflow-guide')}
-              className="text-center text-xs font-medium text-blue-300 underline-offset-2 hover:text-blue-200 hover:underline sm:text-right"
+              className="font-khmer text-center text-xs font-medium text-blue-300 underline-offset-2 hover:text-blue-200 hover:underline sm:text-right"
             >
               អានរបៀបដំឡើង និងប្រើ (ភាសាខ្មែរ) ↓
             </button>
